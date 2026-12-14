@@ -1,16 +1,18 @@
 persona:
-  name: alex
-  company: xyz
-  role: sgd
-  email: hjfdsa
+  name: Alex
+  company: teamRocket
+  role: CEO
+  email: pokemaster@gmail.com
   linkedin: linkedin.com/in/alex-yourcompany
   tone: professional, consultative, confident
 product:
-  name: xyz
-  description: n/a
-  pricing: '123'
+  name: james
+  description: it is a pokemon master
+  pricing: '500'
   key_benefits:
-  - '1'
+  - catch pokemon
+  - play with pokemon
+  - pet pokemon
   objection_responses:
     too expensive: I understand budget is important. Most of our clients see ROI within
       30 days...
@@ -19,8 +21,8 @@ product:
     not interested: No worries at all. Mind if I ask what your current approach looks
       like?
   offer:
-    primary: fad
-    entry: ef
+    primary: pokeball at 500
+    entry: 'no'
     goal: get_reply
     booking_method: suggest_times
     booking_url: ''
@@ -28,12 +30,12 @@ product:
     meeting_owner: ''
 icp:
   industries:
-  - abc
-  company_size: def
+  - pokemon masters
+  company_size: 10-2000
   titles:
-  - fdas
+  - pokemon
   geography:
-  - us
+  - United States
   hiring_signals: []
 channels:
   email:
@@ -60,8 +62,8 @@ channels:
     max_daily_connections: 20
     max_daily_messages: 10
 usage:
-  max_daily_claude_percent: 2.0
-  heartbeat_interval_minutes: 15
+  max_daily_claude_percent: 1.0
+  heartbeat_interval_minutes: 20
   quiet_hours:
     start: '22:00'
     end: 07:00
