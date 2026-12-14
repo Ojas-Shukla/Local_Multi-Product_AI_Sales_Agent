@@ -19,7 +19,7 @@ Prove that, after setup and the model download, all eight required local AI work
    ```dotenv
    OLLAMA_BASE_URL=http://127.0.0.1:11434
    OLLAMA_MODEL=qwen3:1.7b
-   OLLAMA_TIMEOUT_SECONDS=120
+   OLLAMA_TIMEOUT_SECONDS=300
    ```
 
 4. Prepare the sample company, two products, product-specific ICPs, one or more prospects, and locally stored prospect/company observations. Do not rely on live discovery during the offline run.

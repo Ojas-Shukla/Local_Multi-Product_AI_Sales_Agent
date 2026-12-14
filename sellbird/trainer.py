@@ -505,8 +505,18 @@ class Trainer:
         else:
             print("[1/6] Crawling website (add CLOUDFLARE_ACCOUNT_ID and")
             print("      CLOUDFLARE_API_TOKEN to .env for deep JS-rendered crawling)...")
-            crawler = FallbackCrawler()
-            self.scraped_pages = await crawler.crawl(base_url, max_pages=max_pages)
+            from sellbird.local_ai.scrapy_crawler import (
+                ScrapyCrawlerUnavailable,
+                ScrapyPublicCrawler,
+            )
+            try:
+                crawler = ScrapyPublicCrawler()
+                self.scraped_pages = await crawler.crawl(base_url, max_pages=max_pages)
+            except (ScrapyCrawlerUnavailable, ValueError, OSError) as error:
+                logger.warning("Scrapy crawler unavailable: %s; using HTTP fallback", error)
+                print("      Scrapy unavailable; using the existing HTTP fallback...")
+                crawler = FallbackCrawler()
+                self.scraped_pages = await crawler.crawl(base_url, max_pages=max_pages)
 
         if not self.scraped_pages:
             if getattr(crawler, "blocked", False):

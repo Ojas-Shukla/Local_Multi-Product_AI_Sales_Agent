@@ -18,6 +18,7 @@ logger = logging.getLogger("sellbird.local_ai.ollama")
 
 DEFAULT_OLLAMA_BASE_URL = "http://127.0.0.1:11434"
 DEFAULT_OLLAMA_MODEL = "qwen3:1.7b"
+DEFAULT_OLLAMA_TIMEOUT_SECONDS = 300.0
 
 
 class OllamaError(RuntimeError):
@@ -38,7 +39,7 @@ class OllamaSettings:
 
     base_url: str = DEFAULT_OLLAMA_BASE_URL
     model: str = DEFAULT_OLLAMA_MODEL
-    timeout_seconds: float = 120.0
+    timeout_seconds: float = DEFAULT_OLLAMA_TIMEOUT_SECONDS
 
     @classmethod
     def from_env(cls) -> "OllamaSettings":
@@ -47,7 +48,10 @@ class OllamaSettings:
         load_dotenv(override=False)
         base_url = os.getenv("OLLAMA_BASE_URL", DEFAULT_OLLAMA_BASE_URL).strip()
         model = os.getenv("OLLAMA_MODEL", DEFAULT_OLLAMA_MODEL).strip()
-        timeout_raw = os.getenv("OLLAMA_TIMEOUT_SECONDS", "120").strip()
+        timeout_raw = os.getenv(
+            "OLLAMA_TIMEOUT_SECONDS",
+            str(int(DEFAULT_OLLAMA_TIMEOUT_SECONDS)),
+        ).strip()
         try:
             timeout = float(timeout_raw)
         except ValueError as exc:

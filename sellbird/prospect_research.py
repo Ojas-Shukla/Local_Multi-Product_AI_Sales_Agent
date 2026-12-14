@@ -13,6 +13,53 @@ from sellbird.untrusted import UNTRUSTED_RULE, fence
 logger = logging.getLogger("sellbird.prospect_research")
 
 
+def _rank_local_observations(
+    observations: list[dict],
+    query: str,
+) -> tuple[list[dict], bool]:
+    """Rank local observations by local Sentence Transformers embeddings."""
+    if not observations:
+        return [], False
+    try:
+        from sellbird.local_ai.embeddings import (
+            LocalEmbeddingStore,
+            cosine_similarity,
+        )
+
+        texts = []
+        for observation in observations:
+            value = observation.get("value_text")
+            if value in (None, ""):
+                value = observation.get("value_num")
+            texts.append(
+                " ".join(
+                    str(part)
+                    for part in (
+                        observation.get("signal_code", ""),
+                        value or "",
+                        observation.get("evidence_url", ""),
+                    )
+                    if part not in (None, "")
+                )
+            )
+        vectors = LocalEmbeddingStore().encode([query] + texts)
+        if len(vectors) != len(texts) + 1:
+            return observations[:30], False
+        ranked = []
+        for observation, text, vector in zip(observations, texts, vectors[1:]):
+            ranked.append(
+                (cosine_similarity(vectors[0], vector), observation)
+            )
+        ranked.sort(key=lambda item: item[0], reverse=True)
+        return [observation for _score, observation in ranked[:30]], True
+    except Exception as error:
+        logger.warning(
+            "LOCAL EMBEDDINGS unavailable; using local observations without ranking: %s",
+            error,
+        )
+        return observations[:30], False
+
+
 def _text(value, limit=2500):
     return " ".join(str(value or "").split())[:limit]
 
@@ -60,6 +107,32 @@ async def build_local_research_context(state, prospect_id: str):
              "observed_at": str(row.get("observed_at", ""))}
             for row in observations
         ],
+    }
+    query_parts = [
+        prospect.first_name, prospect.last_name, prospect.title,
+        prospect.company, prospect.industry,
+    ]
+    if company:
+        query_parts.extend([
+            company.name, company.domain, company.description,
+            company.industry, company.notes,
+        ])
+    ranked_observations, embedding_ranked = _rank_local_observations(
+        observations,
+        " ".join(str(part) for part in query_parts if part),
+    )
+    facts["previously_downloaded_observations"] = [
+        {"signal_code": row.get("signal_code", ""),
+         "value_text": row.get("value_text", ""),
+         "value_num": row.get("value_num"),
+         "evidence_url": row.get("evidence_url", ""),
+         "observed_at": str(row.get("observed_at", ""))}
+        for row in ranked_observations
+    ]
+    facts["local_embedding_retrieval"] = {
+        "enabled": embedding_ranked,
+        "model": "sentence-transformers/all-MiniLM-L6-v2" if embedding_ranked else "",
+        "ranked_observation_count": len(ranked_observations),
     }
     source_count = sum(1 for section in (facts["contact"], facts["company"]) 
                        for value in section.values() if value not in (None, "", [], {}))

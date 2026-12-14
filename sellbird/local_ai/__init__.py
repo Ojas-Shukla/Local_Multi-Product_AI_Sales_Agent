@@ -7,6 +7,15 @@ from sellbird.local_ai.ollama_client import (
     OllamaModelNotFound,
     OllamaUnavailable,
 )
+from sellbird.local_ai.embeddings import (
+    LocalEmbeddingError,
+    LocalEmbeddingStore,
+    cosine_similarity,
+)
+from sellbird.local_ai.scrapy_crawler import (
+    ScrapyCrawlerUnavailable,
+    ScrapyPublicCrawler,
+)
 
 __all__ = [
     "HardwareReport",
@@ -15,4 +24,9 @@ __all__ = [
     "OllamaModelNotFound",
     "OllamaUnavailable",
     "detect_hardware",
+    "LocalEmbeddingError",
+    "LocalEmbeddingStore",
+    "cosine_similarity",
+    "ScrapyCrawlerUnavailable",
+    "ScrapyPublicCrawler",
 ]

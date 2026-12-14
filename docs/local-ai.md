@@ -38,7 +38,7 @@ Set the following values in `.env` when the defaults are not appropriate:
 ```dotenv
 OLLAMA_BASE_URL=http://127.0.0.1:11434
 OLLAMA_MODEL=qwen3:1.7b
-OLLAMA_TIMEOUT_SECONDS=120
+OLLAMA_TIMEOUT_SECONDS=300
 ```
 
 The `.env` file is loaded by the Ollama settings reader, including when the
@@ -135,9 +135,24 @@ SQLite in `prospect_research` and tagged with `provider=ollama_local`, model, so
 generation timestamp. If Ollama is unavailable, the API returns an explicit error and Brain's
 existing local-AI queue records the failed inference request; no cloud model is contacted.
 
+Before the Ollama synthesis step, the workflow ranks downloaded local observations using
+Sentence Transformers embeddings (`sentence-transformers/all-MiniLM-L6-v2`) and includes the
+most relevant observations in the local Ollama prompt. Embeddings are computed locally and do
+not call an embedding API. If the embedding dependency or model is unavailable, the workflow
+falls back to the original locally stored observations rather than failing or contacting a cloud
+service.
+
 API endpoints: `GET /api/prospects/{prospect_id}/research` retrieves the saved result;
 `POST /api/prospects/{prospect_id}/research` generates or refreshes it. An optional `product_id`
 can attach the matching saved product ICP to the research prompt.
+
+## Scrapy public-web research
+
+Fresh website and public-web research is performed by `sellbird.local_ai.scrapy_crawler.ScrapyPublicCrawler`.
+The trainer uses Scrapy when Cloudflare deep crawling is not configured. Scrapy crawls only the
+requested website domain, obeys robots.txt, limits page count and depth, removes HTML noise,
+and rejects loopback, private, link-local and reserved IP destinations. The existing Beautiful Soup
+HTTP crawler remains a compatibility fallback when Scrapy is unavailable.
 
 ## Buying-signal classification
 
